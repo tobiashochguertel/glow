@@ -40,11 +40,10 @@ var (
 	tui               bool
 	style             string
 	width             uint
-	showAllFiles      bool
+	noIgnoreFiles     bool
 	showLineNumbers   bool
 	preserveNewLines  bool
 	mouse             bool
-	useGitIgnoreFiles bool
 	additionalIgnores []string
 
 	rootCmd = &cobra.Command{
@@ -177,16 +176,9 @@ func validateOptions(cmd *cobra.Command) error {
 	mouse = viper.GetBool("mouse")
 	pager = viper.GetBool("pager")
 	tui = viper.GetBool("tui")
-	showAllFiles = viper.GetBool("all")
+	noIgnoreFiles = viper.GetBool("noIgnoreFiles")
 	preserveNewLines = viper.GetBool("preserveNewLines")
 	showLineNumbers = viper.GetBool("showLineNumbers")
-	useGitIgnoreFiles = true
-	if viper.IsSet("useGitIgnoreFiles") {
-		useGitIgnoreFiles = viper.GetBool("useGitIgnoreFiles")
-	}
-	if viper.IsSet("use_gitignore_files") {
-		useGitIgnoreFiles = viper.GetBool("use_gitignore_files")
-	}
 	additionalIgnores = viper.GetStringSlice("ignore")
 
 	if pager && tui {
@@ -374,9 +366,8 @@ func runTUI(path string, content string) error {
 	}
 
 	cfg.Path = path
-	cfg.ShowAllFiles = showAllFiles
+	cfg.NoIgnoreFiles = noIgnoreFiles
 	cfg.ShowLineNumbers = showLineNumbers
-	cfg.UseGitIgnoreFiles = useGitIgnoreFiles
 	cfg.IgnorePatterns = append([]string(nil), additionalIgnores...)
 	cfg.GlamourMaxWidth = width
 	cfg.EnableMouse = mouse
@@ -421,11 +412,10 @@ func init() {
 	rootCmd.Flags().BoolVarP(&tui, "tui", "t", false, "display with tui")
 	rootCmd.Flags().StringVarP(&style, "style", "s", styles.AutoStyle, "style name or JSON path")
 	rootCmd.Flags().UintVarP(&width, "width", "w", 0, "word-wrap at width (set to 0 to disable)")
-	rootCmd.Flags().BoolVarP(&showAllFiles, "all", "a", false, "show system files and directories (TUI-mode only)")
+	rootCmd.Flags().BoolVar(&noIgnoreFiles, "no-ignore-files", false, "ignore .gitignore, .glowignore, and built-in discovery excludes (TUI-mode only)")
 	rootCmd.Flags().BoolVarP(&showLineNumbers, "line-numbers", "l", false, "show line numbers (TUI-mode only)")
 	rootCmd.Flags().BoolVarP(&preserveNewLines, "preserve-new-lines", "n", false, "preserve newlines in the output")
 	rootCmd.Flags().BoolVarP(&mouse, "mouse", "m", false, "enable mouse wheel (TUI-mode only)")
-	rootCmd.Flags().BoolVar(&useGitIgnoreFiles, "use-gitignore-files", true, "respect .gitignore files during TUI discovery")
 	rootCmd.Flags().StringArrayVar(&additionalIgnores, "ignore", nil, "ignore gitignore-style pattern during TUI discovery (repeatable)")
 	_ = rootCmd.Flags().MarkHidden("mouse")
 
@@ -438,8 +428,7 @@ func init() {
 	_ = viper.BindPFlag("mouse", rootCmd.Flags().Lookup("mouse"))
 	_ = viper.BindPFlag("preserveNewLines", rootCmd.Flags().Lookup("preserve-new-lines"))
 	_ = viper.BindPFlag("showLineNumbers", rootCmd.Flags().Lookup("line-numbers"))
-	_ = viper.BindPFlag("all", rootCmd.Flags().Lookup("all"))
-	_ = viper.BindPFlag("useGitIgnoreFiles", rootCmd.Flags().Lookup("use-gitignore-files"))
+	_ = viper.BindPFlag("noIgnoreFiles", rootCmd.Flags().Lookup("no-ignore-files"))
 	_ = viper.BindPFlag("ignore", rootCmd.Flags().Lookup("ignore"))
 
 	setConfigDefaults(viper.GetViper())
@@ -505,7 +494,6 @@ func loadConfigFile(v *viper.Viper, path string) error {
 func setConfigDefaults(v *viper.Viper) {
 	v.SetDefault("style", styles.AutoStyle)
 	v.SetDefault("width", 0)
-	v.SetDefault("all", false)
-	v.SetDefault("useGitIgnoreFiles", true)
+	v.SetDefault("noIgnoreFiles", false)
 	v.SetDefault("ignore", []string{})
 }

@@ -16,7 +16,7 @@ type resultFilter func(gitcha.SearchResult) bool
 
 func findMarkdownFiles(cwd string, cfg Config) (chan gitcha.SearchResult, error) {
 	patterns := []string(nil)
-	if !cfg.ShowAllFiles {
+	if !cfg.NoIgnoreFiles {
 		patterns = builtInIgnorePatterns(cfg)
 	}
 
@@ -25,12 +25,10 @@ func findMarkdownFiles(cwd string, cfg Config) (chan gitcha.SearchResult, error)
 		err error
 	)
 	switch {
-	case cfg.ShowAllFiles:
+	case cfg.NoIgnoreFiles:
 		ch, err = gitcha.FindAllFilesExcept(cwd, markdownExtensions, nil)
-	case cfg.UseGitIgnoreFiles:
-		ch, err = gitcha.FindFilesExcept(cwd, markdownExtensions, patterns)
 	default:
-		ch, err = gitcha.FindAllFilesExcept(cwd, markdownExtensions, patterns)
+		ch, err = gitcha.FindFilesExcept(cwd, markdownExtensions, patterns)
 	}
 	if err != nil {
 		return nil, err
@@ -49,7 +47,7 @@ func findMarkdownFiles(cwd string, cfg Config) (chan gitcha.SearchResult, error)
 
 func newIgnoreFilter(cwd string, cfg Config) (resultFilter, error) {
 	patterns := append([]string(nil), cfg.IgnorePatterns...)
-	applyGlowIgnore := !cfg.ShowAllFiles
+	applyGlowIgnore := !cfg.NoIgnoreFiles
 
 	if !applyGlowIgnore && len(patterns) == 0 {
 		return nil, nil

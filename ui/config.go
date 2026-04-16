@@ -2,16 +2,15 @@ package ui
 
 // Config contains TUI-specific configuration.
 type Config struct {
-	ShowAllFiles      bool
-	ShowLineNumbers   bool
-	UseGitIgnoreFiles bool
-	IgnorePatterns    []string
-	Gopath            string `env:"GOPATH"`
-	HomeDir           string `env:"HOME"`
-	GlamourMaxWidth   uint
-	GlamourStyle      string `env:"GLAMOUR_STYLE"`
-	EnableMouse       bool
-	PreserveNewLines  bool
+	NoIgnoreFiles    bool
+	ShowLineNumbers  bool
+	IgnorePatterns   []string
+	Gopath           string `env:"GOPATH"`
+	HomeDir          string `env:"HOME"`
+	GlamourMaxWidth  uint
+	GlamourStyle     string `env:"GLAMOUR_STYLE"`
+	EnableMouse      bool
+	PreserveNewLines bool
 
 	// Working directory or file path
 	Path string

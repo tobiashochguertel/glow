@@ -21,10 +21,8 @@ mouse: false
 pager: false
 # word-wrap at width
 width: 80
-# show all files, including hidden and ignored.
-all: false
-# respect repository .gitignore files during TUI discovery
-useGitIgnoreFiles: true
+# bypass .gitignore, .glowignore, and built-in discovery excludes
+noIgnoreFiles: false
 `
 
 var configCmd = &cobra.Command{

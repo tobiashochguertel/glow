@@ -128,8 +128,8 @@ current directory and below or, if you’re in a Git repository, Glow will searc
 the repo.
 
 By default, TUI discovery respects repository `.gitignore` rules and project
-`.glowignore` rules. Use `--all` to bypass those default ignore files, or add
-repeatable `--ignore` patterns for one-off exclusions.
+`.glowignore` rules. Use `--no-ignore-files` to bypass those automatic ignore
+sources, or add repeatable `--ignore` patterns for one-off exclusions.
 
 Markdown files can be read with Glow's high-performance pager. Most of the
 keystrokes you know from `less` are the same, but you can press `?` to list
@@ -214,19 +214,17 @@ mouse: true
 pager: true
 # at which column should we word wrap?
 width: 80
-# show all files, including hidden and ignored.
-all: false
-# respect repository .gitignore files during TUI discovery
-useGitIgnoreFiles: true
+# bypass .gitignore, .glowignore, and built-in discovery excludes
+noIgnoreFiles: false
 # show line numbers (TUI-mode only)
 showLineNumbers: false
 # preserve newlines in the output
 preserveNewLines: false
 ```
 
-`useGitIgnoreFiles` can also be written as `use_gitignore_files` in the config
-file. Project-local `.glowignore` files use gitignore-style patterns and are
-applied automatically during TUI discovery.
+Project-local `.glowignore` files use gitignore-style patterns and are applied
+automatically during TUI discovery. The repeatable `--ignore` flag adds extra
+gitignore-style exclusions for a single run.
 
 ## Contributing
 
