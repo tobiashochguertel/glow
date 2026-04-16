@@ -68,6 +68,23 @@ func TestFindMarkdownFilesUsesAdditionalIgnorePatterns(t *testing.T) {
 	}
 }
 
+func TestFindMarkdownFilesCombinesAdditionalIgnorePatterns(t *testing.T) {
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "drop-one.md"), "# one\n")
+	mustWriteFile(t, filepath.Join(root, "nested", "drop-two.md"), "# two\n")
+	mustWriteFile(t, filepath.Join(root, "keep.md"), "# keep\n")
+
+	got := collectMarkdowns(t, root, Config{
+		UseGitIgnoreFiles: true,
+		IgnorePatterns:    []string{"drop-one.md", "nested/**"},
+	})
+
+	want := []string{"keep.md"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("unexpected files: got %v want %v", got, want)
+	}
+}
+
 func TestShowAllFilesBypassesGlowIgnoreButKeepsAdditionalIgnores(t *testing.T) {
 	root := t.TempDir()
 	mustWriteFile(t, filepath.Join(root, ".glowignore"), "ignored-by-file.md\n")
@@ -82,6 +99,41 @@ func TestShowAllFilesBypassesGlowIgnoreButKeepsAdditionalIgnores(t *testing.T) {
 	})
 
 	want := []string{"ignored-by-file.md", "visible.md"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("unexpected files: got %v want %v", got, want)
+	}
+}
+
+func TestShowAllFilesBypassesGitIgnore(t *testing.T) {
+	root := t.TempDir()
+	mustMkdir(t, filepath.Join(root, ".git"))
+	mustWriteFile(t, filepath.Join(root, ".gitignore"), "ignored-by-git.md\n")
+	mustWriteFile(t, filepath.Join(root, "ignored-by-git.md"), "# git\n")
+	mustWriteFile(t, filepath.Join(root, "visible.md"), "# visible\n")
+
+	got := collectMarkdowns(t, root, Config{
+		ShowAllFiles:      true,
+		UseGitIgnoreFiles: true,
+	})
+
+	want := []string{"ignored-by-git.md", "visible.md"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("unexpected files: got %v want %v", got, want)
+	}
+}
+
+func TestFindMarkdownFilesKeepsGlowIgnoreWhenGitIgnoreDisabled(t *testing.T) {
+	root := t.TempDir()
+	mustMkdir(t, filepath.Join(root, ".git"))
+	mustWriteFile(t, filepath.Join(root, ".gitignore"), "ignored-by-git.md\n")
+	mustWriteFile(t, filepath.Join(root, ".glowignore"), "ignored-by-glow.md\n")
+	mustWriteFile(t, filepath.Join(root, "ignored-by-git.md"), "# git\n")
+	mustWriteFile(t, filepath.Join(root, "ignored-by-glow.md"), "# glow\n")
+	mustWriteFile(t, filepath.Join(root, "visible.md"), "# visible\n")
+
+	got := collectMarkdowns(t, root, Config{UseGitIgnoreFiles: false})
+
+	want := []string{"ignored-by-git.md", "visible.md"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("unexpected files: got %v want %v", got, want)
 	}

@@ -442,11 +442,7 @@ func init() {
 	_ = viper.BindPFlag("useGitIgnoreFiles", rootCmd.Flags().Lookup("use-gitignore-files"))
 	_ = viper.BindPFlag("ignore", rootCmd.Flags().Lookup("ignore"))
 
-	viper.SetDefault("style", styles.AutoStyle)
-	viper.SetDefault("width", 0)
-	viper.SetDefault("all", true)
-	viper.SetDefault("useGitIgnoreFiles", true)
-	viper.SetDefault("ignore", []string{})
+	setConfigDefaults(viper.GetViper())
 
 	rootCmd.AddCommand(configCmd, manCmd)
 }
@@ -504,4 +500,12 @@ func loadConfigFile(v *viper.Viper, path string) error {
 	configFile = v.ConfigFileUsed()
 	log.Debug("Using configuration file", "path", configFile)
 	return nil
+}
+
+func setConfigDefaults(v *viper.Viper) {
+	v.SetDefault("style", styles.AutoStyle)
+	v.SetDefault("width", 0)
+	v.SetDefault("all", false)
+	v.SetDefault("useGitIgnoreFiles", true)
+	v.SetDefault("ignore", []string{})
 }
