@@ -1,7 +1,11 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
+
+	"github.com/spf13/viper"
 )
 
 func TestGlowFlags(t *testing.T) {
@@ -37,5 +41,29 @@ func TestGlowFlags(t *testing.T) {
 		if !v.check() {
 			t.Errorf("Parsing flag failed: %s", v.args)
 		}
+	}
+}
+
+func TestLoadConfigFile(t *testing.T) {
+	v := viper.New()
+	v.SetConfigType("yaml")
+
+	path := filepath.Join(t.TempDir(), "glow.yml")
+	if err := os.WriteFile(path, []byte("all: false\nuseGitIgnoreFiles: true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := loadConfigFile(v, path); err != nil {
+		t.Fatal(err)
+	}
+
+	if v.ConfigFileUsed() != path {
+		t.Fatalf("unexpected config file: got %q want %q", v.ConfigFileUsed(), path)
+	}
+	if got := v.GetBool("all"); got {
+		t.Fatalf("unexpected all value: got %v want false", got)
+	}
+	if got := v.GetBool("useGitIgnoreFiles"); !got {
+		t.Fatalf("unexpected useGitIgnoreFiles value: got %v want true", got)
 	}
 }

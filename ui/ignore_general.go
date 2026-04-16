@@ -3,9 +3,9 @@
 
 package ui
 
-func ignorePatterns(m commonModel) []string {
+func builtInIgnorePatterns(cfg Config) []string {
 	return []string{
-		m.cfg.Gopath,
+		cfg.Gopath,
 		"node_modules",
 		".*",
 	}

@@ -23,6 +23,8 @@ pager: false
 width: 80
 # show all files, including hidden and ignored.
 all: false
+# respect repository .gitignore files during TUI discovery
+useGitIgnoreFiles: true
 `
 
 var configCmd = &cobra.Command{
