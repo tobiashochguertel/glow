@@ -127,6 +127,10 @@ browse local. Glow will find local markdown files in the
 current directory and below or, if you’re in a Git repository, Glow will search
 the repo.
 
+By default, TUI discovery respects repository `.gitignore` rules and project
+`.glowignore` rules. Use `--all` to bypass those default ignore files, or add
+repeatable `--ignore` patterns for one-off exclusions.
+
 Markdown files can be read with Glow's high-performance pager. Most of the
 keystrokes you know from `less` are the same, but you can press `?` to list
 the hotkeys.
@@ -148,6 +152,9 @@ glow github.com/charmbracelet/glow
 
 # Fetch markdown from HTTP
 glow https://host.tld/file.md
+
+# Browse the TUI while ignoring extra paths for this run
+glow --ignore 'docs/generated/**' --ignore 'drafts/*.md'
 ```
 
 ### Word Wrapping
@@ -209,11 +216,17 @@ pager: true
 width: 80
 # show all files, including hidden and ignored.
 all: false
+# respect repository .gitignore files during TUI discovery
+useGitIgnoreFiles: true
 # show line numbers (TUI-mode only)
 showLineNumbers: false
 # preserve newlines in the output
 preserveNewLines: false
 ```
+
+`useGitIgnoreFiles` can also be written as `use_gitignore_files` in the config
+file. Project-local `.glowignore` files use gitignore-style patterns and are
+applied automatically during TUI discovery.
 
 ## Contributing
 

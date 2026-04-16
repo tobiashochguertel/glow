@@ -34,16 +34,18 @@ var (
 	// CommitSHA as provided by goreleaser.
 	CommitSHA = ""
 
-	readmeNames      = []string{"README.md", "README", "Readme.md", "Readme", "readme.md", "readme"}
-	configFile       string
-	pager            bool
-	tui              bool
-	style            string
-	width            uint
-	showAllFiles     bool
-	showLineNumbers  bool
-	preserveNewLines bool
-	mouse            bool
+	readmeNames       = []string{"README.md", "README", "Readme.md", "Readme", "readme.md", "readme"}
+	configFile        string
+	pager             bool
+	tui               bool
+	style             string
+	width             uint
+	showAllFiles      bool
+	showLineNumbers   bool
+	preserveNewLines  bool
+	mouse             bool
+	useGitIgnoreFiles bool
+	additionalIgnores []string
 
 	rootCmd = &cobra.Command{
 		Use:   "glow [SOURCE|DIR]",
@@ -59,6 +61,11 @@ var (
 			return nil, cobra.ShellCompDirectiveDefault
 		},
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+			if configFile != "" {
+				if err := loadConfigFile(viper.GetViper(), configFile); err != nil {
+					return fmt.Errorf("error reading config file: %w", err)
+				}
+			}
 			return validateOptions(cmd)
 		},
 		RunE: execute,
@@ -173,6 +180,14 @@ func validateOptions(cmd *cobra.Command) error {
 	showAllFiles = viper.GetBool("all")
 	preserveNewLines = viper.GetBool("preserveNewLines")
 	showLineNumbers = viper.GetBool("showLineNumbers")
+	useGitIgnoreFiles = true
+	if viper.IsSet("useGitIgnoreFiles") {
+		useGitIgnoreFiles = viper.GetBool("useGitIgnoreFiles")
+	}
+	if viper.IsSet("use_gitignore_files") {
+		useGitIgnoreFiles = viper.GetBool("use_gitignore_files")
+	}
+	additionalIgnores = viper.GetStringSlice("ignore")
 
 	if pager && tui {
 		return errors.New("cannot use both pager and tui")
@@ -361,6 +376,8 @@ func runTUI(path string, content string) error {
 	cfg.Path = path
 	cfg.ShowAllFiles = showAllFiles
 	cfg.ShowLineNumbers = showLineNumbers
+	cfg.UseGitIgnoreFiles = useGitIgnoreFiles
+	cfg.IgnorePatterns = append([]string(nil), additionalIgnores...)
 	cfg.GlamourMaxWidth = width
 	cfg.EnableMouse = mouse
 	cfg.PreserveNewLines = preserveNewLines
@@ -408,6 +425,8 @@ func init() {
 	rootCmd.Flags().BoolVarP(&showLineNumbers, "line-numbers", "l", false, "show line numbers (TUI-mode only)")
 	rootCmd.Flags().BoolVarP(&preserveNewLines, "preserve-new-lines", "n", false, "preserve newlines in the output")
 	rootCmd.Flags().BoolVarP(&mouse, "mouse", "m", false, "enable mouse wheel (TUI-mode only)")
+	rootCmd.Flags().BoolVar(&useGitIgnoreFiles, "use-gitignore-files", true, "respect .gitignore files during TUI discovery")
+	rootCmd.Flags().StringArrayVar(&additionalIgnores, "ignore", nil, "ignore gitignore-style pattern during TUI discovery (repeatable)")
 	_ = rootCmd.Flags().MarkHidden("mouse")
 
 	// Config bindings
@@ -420,10 +439,14 @@ func init() {
 	_ = viper.BindPFlag("preserveNewLines", rootCmd.Flags().Lookup("preserve-new-lines"))
 	_ = viper.BindPFlag("showLineNumbers", rootCmd.Flags().Lookup("line-numbers"))
 	_ = viper.BindPFlag("all", rootCmd.Flags().Lookup("all"))
+	_ = viper.BindPFlag("useGitIgnoreFiles", rootCmd.Flags().Lookup("use-gitignore-files"))
+	_ = viper.BindPFlag("ignore", rootCmd.Flags().Lookup("ignore"))
 
 	viper.SetDefault("style", styles.AutoStyle)
 	viper.SetDefault("width", 0)
 	viper.SetDefault("all", true)
+	viper.SetDefault("useGitIgnoreFiles", true)
+	viper.SetDefault("ignore", []string{})
 
 	rootCmd.AddCommand(configCmd, manCmd)
 }
@@ -470,4 +493,15 @@ func tryLoadConfigFromDefaultPlaces() {
 	if err := ensureConfigFile(); err != nil {
 		log.Error("Could not create default configuration", "error", err)
 	}
+}
+
+func loadConfigFile(v *viper.Viper, path string) error {
+	v.SetConfigFile(path)
+	if err := v.ReadInConfig(); err != nil {
+		return err
+	}
+
+	configFile = v.ConfigFileUsed()
+	log.Debug("Using configuration file", "path", configFile)
+	return nil
 }
