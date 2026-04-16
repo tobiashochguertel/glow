@@ -2,6 +2,8 @@ package main
 
 import (
 	"testing"
+
+	"github.com/spf13/viper"
 )
 
 func TestGlowFlags(t *testing.T) {
@@ -37,5 +39,14 @@ func TestGlowFlags(t *testing.T) {
 		if !v.check() {
 			t.Errorf("Parsing flag failed: %s", v.args)
 		}
+	}
+}
+
+func TestSetConfigDefaults(t *testing.T) {
+	v := viper.New()
+	setConfigDefaults(v)
+
+	if got := v.GetBool("all"); got {
+		t.Fatalf("unexpected all default: got %v want false", got)
 	}
 }

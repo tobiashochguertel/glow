@@ -421,11 +421,15 @@ func init() {
 	_ = viper.BindPFlag("showLineNumbers", rootCmd.Flags().Lookup("line-numbers"))
 	_ = viper.BindPFlag("all", rootCmd.Flags().Lookup("all"))
 
-	viper.SetDefault("style", styles.AutoStyle)
-	viper.SetDefault("width", 0)
-	viper.SetDefault("all", true)
+	setConfigDefaults(viper.GetViper())
 
 	rootCmd.AddCommand(configCmd, manCmd)
+}
+
+func setConfigDefaults(v *viper.Viper) {
+	v.SetDefault("style", styles.AutoStyle)
+	v.SetDefault("width", 0)
+	v.SetDefault("all", false)
 }
 
 func tryLoadConfigFromDefaultPlaces() {
